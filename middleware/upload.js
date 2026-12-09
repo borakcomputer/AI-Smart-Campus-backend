@@ -1,9 +1,12 @@
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
 
-const UPLOAD_DIR = path.join(__dirname, "..", "uploads", "complaints");
+const UPLOAD_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "smart-campus-complaints")
+  : path.join(__dirname, "..", "uploads", "complaints");
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain"]);

@@ -32,6 +32,12 @@ app.use(cookieParser());
 app.use(require("./middleware/sanitize"));
 app.use("/api", apiLimiter);
 
+if (process.env.VERCEL) {
+  app.use((req, res, next) => {
+    connectDB().then(() => next()).catch(next);
+  });
+}
+
 app.get("/", (req, res) => res.json({ ok: true, message: "API is running" }));
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
@@ -68,7 +74,12 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 7630;
 if (require.main === module) {
-  connectDB().then(() => app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`)));
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`)))
+    .catch((err) => {
+      console.error("Server failed to start:", err.message);
+      process.exitCode = 1;
+    });
 }
 
 module.exports = app;
