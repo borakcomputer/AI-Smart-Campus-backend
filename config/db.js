@@ -5,13 +5,14 @@ let connectionPromise;
 module.exports = function connectDB() {
   if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose.connection);
 
-  if (typeof process.env.MONGO_URI !== "string" || !process.env.MONGO_URI.trim()) {
-    return Promise.reject(new Error("MONGO_URI environment variable is required"));
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (typeof mongoUri !== "string" || !mongoUri.trim()) {
+    return Promise.reject(new Error("MONGO_URI or MONGODB_URI environment variable is required"));
   }
 
   if (!connectionPromise) {
     connectionPromise = mongoose
-      .connect(process.env.MONGO_URI)
+      .connect(mongoUri)
       .then(() => {
         console.log("MongoDB connected");
         return mongoose.connection;
